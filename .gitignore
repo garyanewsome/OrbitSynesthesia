@@ -1,0 +1,23 @@
+# Operating System Metadata
+.DS_Store
+Thumbs.db
+*.tmp
+
+# IDE / Editor Settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Local Media Assets (to prevent committing large binary audio files)
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac
+
+# Local Recording Captures & Snapshots
+*.webm
+*.mp4
+/orbit-synesthesia-capture-*.webm
+/orbit-synesthesia-snapshot-*.png

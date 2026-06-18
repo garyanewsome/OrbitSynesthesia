@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitSynesthesia | Hardware-Accelerated Generative Audio Visualizer</title>
+  <meta name="description" content="A browser-based real-time 3D audio visualizer. Upload audio, connect your microphone, or run our generative procedural synth to render responsive neon animations. Export lossless WebM videos client-side.">
+  <meta name="theme-color" content="#030008">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Background 3D Viewport -->
+  <div id="canvas-container">
+    <canvas id="visualizer-canvas"></canvas>
+  </div>
+
+  <!-- Collapse Trigger Button for Sidebar -->
+  <button id="toggle-dashboard-btn" title="Toggle Dashboard" aria-label="Toggle Dashboard">
+    <svg id="toggle-icon-svg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+
+  <!-- Floating UI Dashboard -->
+  <main id="control-dashboard" class="glass-panel">
+    <header>
+      <h1>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        OrbitSynesthesia
+      </h1>
+      <p class="subtitle">Generative Audio Visualizer</p>
+    </header>
+
+    <!-- Section 1: Audio Input Selector -->
+    <section class="dashboard-section" aria-labelledby="audio-input-heading">
+      <h2 id="audio-input-heading" class="section-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        Audio Input
+      </h2>
+      
+      <div class="control-row">
+        <label for="audio-source-select">Source Mode</label>
+        <select id="audio-source-select">
+          <option value="synth">Ambient Procedural Synth</option>
+          <option value="file">Upload Audio File (MP3/WAV)</option>
+          <option value="mic">Live Microphone Stream</option>
+        </select>
+      </div>
+
+      <!-- File Upload Zone -->
+      <div id="file-upload-zone" class="upload-container" style="display: none;">
+        <label class="file-dropzone" id="dropzone">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px;"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+          <p>Drag & Drop or Click to Upload</p>
+          <p style="font-size: 10px; color: var(--text-secondary);">Supports MP3, WAV, M4A, OGG</p>
+          <input type="file" id="audio-file-input" accept="audio/*">
+        </label>
+      </div>
+
+      <!-- Live Track Info & Waveform Control -->
+      <div id="track-info" class="track-info-panel" style="display: none;">
+        <div class="track-meta">
+          <svg id="disc-icon" class="icon-spin" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="track-details">
+            <span class="track-title" id="track-name-display">No File Loaded</span>
+            <span class="track-artist">Local Audio File</span>
+          </div>
+        </div>
+        
+        <!-- Media Seek / Transport Progress -->
+        <div class="progress-container">
+          <div class="progress-bar-wrapper" id="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+          <span class="time-display" id="time-display">00:00 / 00:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Visual Adjustments -->
+    <section class="dashboard-section" aria-labelledby="visual-heading">
+      <h2 id="visual-heading" class="section-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        Visualization
+      </h2>
+
+      <div class="control-row">
+        <label for="visual-mode-select">Render Engine Mode</label>
+        <select id="visual-mode-select">
+          <option value="sphere">Nebula Sphere (3D)</option>
+          <option value="tunnel">Psychedelic Tunnel (3D)</option>
+          <option value="waveform">Neon Waveform Grid (3D)</option>
+        </select>
+      </div>
+
+      <div class="control-row">
+        <label for="theme-select">Neon Palette Preset</label>
+        <select id="theme-select">
+          <option value="cyberpunk">Cyberpunk Neon</option>
+          <option value="synthwave">Synthwave Glow</option>
+          <option value="deepocean">Deep Ocean Mint</option>
+          <option value="solarflare">Solar Flare Gold</option>
+        </select>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label-row">
+          <label for="sensitivity-slider">Bass Sensitivity</label>
+          <span class="value-display" id="sensitivity-value">1.5x</span>
+        </div>
+        <input type="range" id="sensitivity-slider" min="0.5" max="3.0" step="0.1" value="1.5">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label-row">
+          <label for="speed-slider">Rotation/Travel Speed</label>
+          <span class="value-display" id="speed-value">1.0x</span>
+        </div>
+        <input type="range" id="speed-slider" min="0.1" max="2.5" step="0.1" value="1.0">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label-row">
+          <label for="particle-slider">Particle Quantum</label>
+          <span class="value-display" id="particle-value">1000</span>
+        </div>
+        <input type="range" id="particle-slider" min="200" max="3000" step="100" value="1000">
+      </div>
+    </section>
+
+    <!-- Section 3: Audio Transport (Play / Pause & Volume) -->
+    <section class="dashboard-section" aria-labelledby="transport-heading">
+      <h2 id="transport-heading" class="section-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Transport Controls
+      </h2>
+      
+      <div class="btn-group">
+        <button id="play-pause-btn" class="primary-btn btn-full">
+          <span id="play-icon-container" style="display: flex; align-items: center; justify-content: center; margin-right: 8px;">
+            <svg id="play-icon-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          </span>
+          <span id="play-btn-text">Start Synthesizer</span>
+        </button>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label-row">
+          <label for="volume-slider">Output Volume</label>
+          <span class="value-display" id="volume-value">80%</span>
+        </div>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8">
+      </div>
+    </section>
+
+    <!-- Section 4: Export Engine (Recording & Capture) -->
+    <section class="dashboard-section" aria-labelledby="export-heading">
+      <h2 id="export-heading" class="section-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+        HD Export Engine
+      </h2>
+      
+      <div class="btn-group">
+        <button id="snapshot-btn" class="secondary-btn" title="Download PNG Frame (Hotkey: S)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          Snapshot
+        </button>
+        <button id="record-btn" class="primary-btn" title="Toggle Lossless Recording (Hotkey: R)">
+          <span id="record-icon-container" style="display: flex; align-items: center; justify-content: center; margin-right: 8px;">
+            <svg id="record-icon-svg" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+          </span>
+          <span id="record-btn-text">Record Video</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 5: Keyboard Shortcuts Panel -->
+    <section class="dashboard-section" aria-labelledby="shortcuts-heading">
+      <h3 id="shortcuts-heading" class="section-title" style="font-size: 11px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><rect width="20" height="12" x="2" y="6" rx="2" ry="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M6 14h.01"/><path d="M18 14h.01"/><path d="M10 14h4"/></svg>
+        Key Bindings
+      </h3>
+      <div class="shortcuts-grid">
+        <span class="shortcut-key">[Space]</span>
+        <span>Play / Pause Toggle</span>
+        
+        <span class="shortcut-key">[S Key]</span>
+        <span>Instant High-Def Photo (PNG)</span>
+        
+        <span class="shortcut-key">[R Key]</span>
+        <span>Toggle Audio-Synced Video Recording</span>
+        
+        <span class="shortcut-key">[H Key]</span>
+        <span>Hide / Collapse Control Panel</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Container for interactive notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Collapsible Debug Log Console for Troubleshooting -->
+  <div id="debug-console" class="glass-panel" style="position: absolute; bottom: 20px; left: 20px; width: 450px; max-height: 250px; z-index: 10000; padding: 15px; font-family: monospace; font-size: 11px; overflow-y: auto; display: none; border: 1px solid rgba(255, 0, 80, 0.4); box-shadow: 0 0 15px rgba(255, 0, 80, 0.3); color: #ff5252; background: rgba(10, 2, 12, 0.9);">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 4px; color: var(--accent-color); font-weight: bold;">
+      <span>SYSTEM DIAGNOSTIC LOGS</span>
+      <button id="close-debug-btn" style="background: none; border: none; color: #fff; cursor: pointer; font-weight: bold; font-size: 12px; font-family: monospace; padding: 0 4px;">[X]</button>
+    </div>
+    <div id="debug-log-list" style="display: flex; flex-direction: column; gap: 4px;"></div>
+  </div>
+
+  <!-- CDN Script Loading -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="visualizer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
